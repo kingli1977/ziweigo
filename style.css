@@ -382,6 +382,7 @@ select option {
 
 /* 结果区域 */
 .result-section {
+    position: relative;
     animation: fadeIn 0.5s ease-out;
 }
 
@@ -911,6 +912,24 @@ select option {
     border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 600;
+}
+
+.star-brightness-bar {
+    width: 60px;
+    height: 4px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(148, 163, 184, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    flex-shrink: 0;
+}
+
+.star-brightness-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    box-shadow: 0 0 10px rgba(212, 168, 67, 0.35);
+    transition: width 0.3s ease;
 }
 
 .star-brightness.bright,
@@ -2081,6 +2100,7 @@ body,
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--bg-tertiary) transparent;
+    scroll-behavior: smooth;
 }
 
 .timeline-items {
@@ -2645,4 +2665,277 @@ body,
   .conclusion-direction {
     grid-template-columns: 1fr;
   }
+}
+
+/* ============================================================
+   UI_NEW: 视觉深化 — 金色中式装饰 & 交互动效
+   追加于文件末尾 (2026-05-16 15:00)
+   ============================================================ */
+
+/* ---- 1.1 宫位间距增大 ---- */
+.chart-grid {
+    gap: 6px !important;
+}
+
+/* ---- 1.2 宫位四角金色装饰线（纯CSS gradients绘制L形） ---- */
+.palace::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 5;
+    background:
+        /* top-left */
+        linear-gradient(to right, rgba(212,175,55,0.25) 1px, transparent 1px) 4px 4px / 12px 1px,
+        linear-gradient(to bottom, rgba(212,175,55,0.25) 1px, transparent 1px) 4px 4px / 1px 12px,
+        /* top-right */
+        linear-gradient(to left, rgba(212,175,55,0.25) 1px, transparent 1px) calc(100% - 4px) 4px / 12px 1px,
+        linear-gradient(to bottom, rgba(212,175,55,0.25) 1px, transparent 1px) calc(100% - 4px) 4px / 1px 12px,
+        /* bottom-left */
+        linear-gradient(to right, rgba(212,175,55,0.25) 1px, transparent 1px) 4px calc(100% - 4px) / 12px 1px,
+        linear-gradient(to top, rgba(212,175,55,0.25) 1px, transparent 1px) 4px calc(100% - 4px) / 1px 12px,
+        /* bottom-right */
+        linear-gradient(to left, rgba(212,175,55,0.25) 1px, transparent 1px) calc(100% - 4px) calc(100% - 4px) / 12px 1px,
+        linear-gradient(to top, rgba(212,175,55,0.25) 1px, transparent 1px) calc(100% - 4px) calc(100% - 4px) / 1px 12px;
+    background-repeat: no-repeat;
+}
+
+/* ---- 1.3 宫位hover放大展开 ---- */
+.palace:hover {
+    transform: scale(1.08) !important;
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.3), 0 0 60px rgba(212, 175, 55, 0.1) !important;
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+/* 触摸设备关掉hover放大 */
+@media (hover: none) and (pointer: coarse) {
+    .palace:hover {
+        transform: none !important;
+    }
+}
+
+/* ---- 1.4 主星呼吸发光动画 ---- */
+.star-tag.major {
+    animation: starGlow 2s ease-in-out infinite;
+}
+
+@keyframes starGlow {
+    0%, 100% {
+        box-shadow: 0 0 4px rgba(236, 72, 153, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 12px rgba(236, 72, 153, 0.6), 0 0 24px rgba(236, 72, 153, 0.2);
+    }
+}
+
+/* ---- 1.5 宫位名称加粗+金色渐变 ---- */
+.palace-name {
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, #d4a843, #f0d78c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ---- 2.1 信息卡片金色边框装饰 ---- */
+.info-card {
+    border-color: rgba(212, 175, 55, 0.15) !important;
+}
+
+.info-card::before {
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6), transparent) !important;
+    opacity: 0.8 !important;
+    height: 2px !important;
+}
+
+/* ---- 2.2 卡片左上角回纹装饰 ---- */
+.info-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+    border-top: 2px solid rgba(212, 175, 55, 0.3);
+    border-left: 2px solid rgba(212, 175, 55, 0.3);
+}
+
+/* ---- 2.3 信息项hover动画增强 ---- */
+.info-item:hover {
+    border-color: rgba(212, 175, 55, 0.6) !important;
+    transform: translateY(-4px) !important;
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.15), 0 0 0 1px rgba(212, 175, 55, 0.2) !important;
+}
+
+/* ---- 3.1 返回顶部浮动按钮 ---- */
+.scroll-top-btn {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d4a843, #8b6914);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 16px rgba(212, 168, 67, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    visibility: hidden;
+    z-index: 999;
+}
+
+.scroll-top-btn.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.scroll-top-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 24px rgba(212, 168, 67, 0.6);
+}
+
+/* ---- 4.1 卡片hover上升效果 ---- */
+.info-card:hover,
+.stars-section:hover,
+.chart-container:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(212, 175, 55, 0.1);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---- 4.2 页面加载逐项fade-in（stagger动画） ---- */
+.result-section > .info-card,
+.result-section > .chart-container,
+.result-section > .stars-section,
+.result-section > #horoscopePanel {
+    opacity: 0;
+    animation: sectionFadeIn 0.6s ease-out forwards;
+}
+
+.result-section > .info-card { animation-delay: 0.1s; }
+.result-section > .chart-container { animation-delay: 0.2s; }
+.result-section > .stars-section { animation-delay: 0.3s; }
+.result-section > #horoscopePanel { animation-delay: 0.4s; }
+
+@keyframes sectionFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---- 响应式补偿 ---- */
+@media (max-width: 768px) {
+    .scroll-top-btn {
+        bottom: 24px;
+        right: 24px;
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .palace::after {
+        display: none; /* 小屏去掉角标装饰以节省空间 */
+    }
+}
+
+/* ---- 4.3 按钮点击波纹效果 ---- */
+.ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(0);
+    animation: rippleAnim 0.6s ease-out;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes rippleAnim {
+    to {
+        transform: scale(4);
+        opacity: 0;
+    }
+}
+
+/* 结果区分隔线 */
+.section-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 20px auto;
+    width: min(320px, 100%);
+    pointer-events: none;
+}
+
+.section-divider::before,
+.section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.55), transparent);
+    opacity: 0.85;
+}
+
+.divider-diamond {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 auto;
+    transform: rotate(45deg);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    background: linear-gradient(135deg, rgba(212, 168, 67, 0.95), rgba(240, 215, 140, 0.75));
+    box-shadow: 0 0 12px rgba(212, 168, 67, 0.35);
+}
+
+/* 结果区星光粒子 */
+.star-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #d4a843;
+    box-shadow: 0 0 10px rgba(212, 168, 67, 0.6);
+    pointer-events: none;
+    opacity: 0.85;
+    animation: starParticleTwinkle 4s ease-in-out infinite;
+}
+
+@keyframes starParticleTwinkle {
+    0%,
+    100% {
+        transform: scale(0.8);
+        opacity: 0.45;
+    }
+    50% {
+        transform: scale(1.4);
+        opacity: 1;
+    }
+}
+
+/* section徽章 */
+.section-badge {
+    display: inline-block;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #d4a843;
+    margin-right: 8px;
 }

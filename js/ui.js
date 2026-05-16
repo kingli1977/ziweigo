@@ -59,6 +59,15 @@ function renderResult(astrolabe, birthDate, birthHour, gender) {
     // 渲染大运流年面板
     renderHoroscopePanel(astrolabe);
 
+    // 结果区装饰元素
+    initResultSectionDividers();
+    initStarParticles();
+
+    // UI深化：初始化装饰功能
+    initScrollToTop();
+    initSectionBadges();
+    initRippleEffect();
+
     // 滚动到结果区域
     document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -738,6 +747,23 @@ function renderMajorStars(astrolabe) {
 }
 
 /**
+ * 获取星曜亮度条配置
+ */
+function getBrightnessBarMeta(brightness) {
+    const normalized = String(brightness || '').trim();
+    const brightnessBarMap = {
+        '庙': { ratio: 100, color: '#22c55e' },
+        '旺': { ratio: 80, color: '#3b82f6' },
+        '得': { ratio: 60, color: '#a855f7' },
+        '利': { ratio: 40, color: '#f59e0b' },
+        '平': { ratio: 20, color: '#6b7280' },
+        '陷': { ratio: 10, color: '#ef4444' },
+        '不': { ratio: 10, color: '#ef4444' }
+    };
+    return brightnessBarMap[normalized] || { ratio: 0, color: '#475569' };
+}
+
+/**
  * 创建星曜卡片 - 修复Bug7: 定义brightnessMap
  */
 function createStarCard(star) {
@@ -766,8 +792,20 @@ function createStarCard(star) {
     brightness.className = `star-brightness ${brightnessMap[star.brightness] || 'unknown'}`;
     brightness.textContent = star.brightness || '--';
 
+    const brightnessBar = document.createElement('div');
+    brightnessBar.className = 'star-brightness-bar';
+
+    const brightnessFill = document.createElement('span');
+    brightnessFill.className = 'star-brightness-bar-fill';
+
+    const brightnessMeta = getBrightnessBarMeta(star.brightness);
+    brightnessFill.style.width = `${brightnessMeta.ratio}%`;
+    brightnessFill.style.backgroundColor = brightnessMeta.color;
+    brightnessBar.appendChild(brightnessFill);
+
     info.appendChild(palace);
     info.appendChild(brightness);
+    info.appendChild(brightnessBar);
 
     card.appendChild(nameEl);
     card.appendChild(info);
@@ -949,4 +987,157 @@ function getDefaultPalaceInterpretation(palaceName) {
         'siblingsPalace': '兄弟宫主掌兄弟姐妹关系、朋友缘分以及人际交往能力。'
     };
     return interpretations[palaceName] || '暂无详细解读';
+}
+
+
+// ============================================================
+// UI_NEW: 视觉深化功能函数
+// ============================================================
+
+/**
+ * 初始化返回顶部按钮
+ */
+function initScrollToTop() {
+    // 如果已存在，不重复创建
+    if (document.getElementById('scrollTopBtn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'scrollTopBtn';
+    btn.className = 'scroll-top-btn';
+    btn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+    btn.setAttribute('aria-label', '返回顶部');
+    btn.onclick = function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    document.body.appendChild(btn);
+
+    // 监听滚动显示/隐藏
+    var ticking = false;
+    window.addEventListener('scroll', function() {
+        if (!ticking) {
+            window.requestAnimationFrame(function() {
+                if (window.scrollY > 400) {
+                    btn.classList.add('visible');
+                } else {
+                    btn.classList.remove('visible');
+                }
+                ticking = false;
+            });
+            ticking = true;
+        }
+    });
+}
+
+/**
+ * 初始化section徽章（壹·命盘、贰·主星等）
+ */
+function initSectionBadges() {
+    var sections = [
+        { id: 'chartGrid', badge: '壹', title: '命盘' },
+        { id: 'majorStars', badge: '贰', title: '主星' },
+        { id: 'conclusionSection', badge: '叁', title: '结论' },
+    ];
+
+    // 找父级容器给标题加徽章
+    sections.forEach(function(s) {
+        var el = document.getElementById(s.id);
+        if (!el) return;
+
+        // 找最近的容器标题
+        var parent = el.closest('.info-card, .chart-container, .stars-section, #horoscopePanel, .conclusion-section');
+        if (!parent) parent = el.parentElement;
+
+        var heading = parent.querySelector('h2');
+        if (heading && !heading.querySelector('.section-badge')) {
+            var badge = document.createElement('span');
+            badge.className = 'section-badge';
+            badge.textContent = s.badge + ' · ' + s.title;
+            heading.insertBefore(badge, heading.firstChild);
+            heading.insertBefore(document.createTextNode(' '), null);
+        }
+    });
+}
+
+/**
+ * 初始化结果区分隔线
+ */
+function initResultSectionDividers() {
+    var result = document.getElementById('result');
+    if (!result) return;
+
+    // 先清理旧的分隔线，避免重复渲染
+    result.querySelectorAll('.section-divider').forEach(function(divider) {
+        divider.remove();
+    });
+
+    var sections = Array.prototype.filter.call(result.children, function(el) {
+        return el.matches && el.matches('.info-card, .chart-container, .stars-section, #horoscopePanel, #conclusionSection');
+    });
+
+    for (var i = 0; i < sections.length - 1; i++) {
+        var divider = document.createElement('div');
+        divider.className = 'section-divider';
+        divider.innerHTML = '<span class="divider-diamond"></span>';
+        sections[i].insertAdjacentElement('afterend', divider);
+    }
+}
+
+/**
+ * 初始化星光粒子背景
+ */
+function initStarParticles() {
+    var result = document.getElementById('result');
+    if (!result) return;
+
+    // 清理旧粒子，避免多次计算后堆积
+    result.querySelectorAll('.star-particle').forEach(function(particle) {
+        particle.remove();
+    });
+
+    var width = result.clientWidth || result.offsetWidth || 0;
+    var height = result.offsetHeight || result.scrollHeight || 0;
+    if (!width || !height) return;
+
+    var fragment = document.createDocumentFragment();
+
+    for (var i = 0; i < 12; i++) {
+        var particle = document.createElement('span');
+        particle.className = 'star-particle';
+        particle.setAttribute('aria-hidden', 'true');
+        particle.style.left = Math.max(0, Math.random() * (width - 3)) + 'px';
+        particle.style.top = Math.max(0, Math.random() * (height - 3)) + 'px';
+        particle.style.animationDelay = (Math.random() * 5).toFixed(2) + 's';
+        fragment.appendChild(particle);
+    }
+
+    result.insertBefore(fragment, result.firstChild);
+}
+
+/**
+ * 初始化按钮点击波纹效果
+ */
+function initRippleEffect() {
+    document.querySelectorAll('.btn-primary, .btn-secondary, .detail-tab').forEach(function(btn) {
+        // 避免重复绑定
+        if (btn.dataset.rippleInit) return;
+        btn.dataset.rippleInit = '1';
+
+        btn.addEventListener('click', function(e) {
+            var rect = btn.getBoundingClientRect();
+            var ripple = document.createElement('span');
+            ripple.className = 'ripple-effect';
+            var size = Math.max(rect.width, rect.height) * 1.5;
+            var x = e.clientX - rect.left - size / 2;
+            var y = e.clientY - rect.top - size / 2;
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            btn.style.position = 'relative';
+            btn.style.overflow = 'hidden';
+            btn.appendChild(ripple);
+            setTimeout(function() {
+                ripple.remove();
+            }, 600);
+        });
+    });
 }
