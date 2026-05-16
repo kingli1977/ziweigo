@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紫微斗数 - 探索命盘奥秘</title>
+    <meta name="description" content="专业紫微斗数在线排盘工具，精准计算十二宫位星曜分布，传承中华传统文化">
+    <meta name="keywords" content="紫微斗数,命盘,排盘,星座,运势,十二宫位,星曜,命理">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-logo">
+                <div class="logo-icon">✦</div>
+                <span>紫微斗数</span>
+            </div>
+            <div class="navbar-links">
+                <a href="#">首页</a>
+                <a href="#">关于</a>
+                <a href="#">帮助</a>
+            </div>
+        </nav>
+
+        <!-- 头部英雄区 -->
+        <section class="hero">
+            <div class="hero-badge">
+                AI 驱动 · 精准计算
+            </div>
+            <h1 class="hero-title">探索命盘奥秘</h1>
+            <p class="hero-subtitle">
+                传承千年紫微斗数智慧，融合现代计算技术，为您呈现精准详尽的生命蓝图解读
+            </p>
+        </section>
+
+        <!-- 输入区域 -->
+        <section class="input-section">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="birthDate"><i class="fas fa-calendar-alt"></i> 出生日期</label>
+                    <input type="date" id="birthDate" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="birthHour"><i class="fas fa-clock"></i> 出生时辰</label>
+                    <select id="birthHour" class="form-input" required>
+                    <option value="0">早子时 (00:00-01:00)</option>
+                    <option value="1">丑时 (01:00-03:00)</option>
+                    <option value="2">寅时 (03:00-05:00)</option>
+                    <option value="3">卯时 (05:00-07:00)</option>
+                    <option value="4">辰时 (07:00-09:00)</option>
+                    <option value="5">巳时 (09:00-11:00)</option>
+                    <option value="6">午时 (11:00-13:00)</option>
+                    <option value="7">未时 (13:00-15:00)</option>
+                    <option value="8">申时 (15:00-17:00)</option>
+                    <option value="9">酉时 (17:00-19:00)</option>
+                    <option value="10">戌时 (19:00-21:00)</option>
+                    <option value="11">亥时 (21:00-23:00)</option>
+                    <option value="12">晚子时 (23:00-00:00)</option>
+                </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender"><i class="fas fa-user"></i> 性别</label>
+                <select id="gender" class="form-input" required>
+                    <option value="男">男</option>
+                    <option value="女">女</option>
+                </select>
+                </div>
+            </div>
+
+            <button id="calculateBtn" class="btn-primary">
+                <i class="fas fa-wand-magic-sparkles"></i> 开始解读
+            </button>
+        </section>
+
+        <!-- 加载动画 -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>正在为您解读命盘...</p>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <section id="result" class="result-section hidden">
+            <!-- 工具栏 -->
+            <div class="toolbar">
+                <button onclick="saveToLocalStorage(currentAstrolabe, currentBirthData)" class="btn-secondary">
+                    <i class="fas fa-save"></i> 保存记录
+                </button>
+                <button onclick="showHistoryRecords()" class="btn-secondary">
+                    <i class="fas fa-history"></i> 历史记录
+                </button>
+                <button onclick="exportChartAsImage()" class="btn-secondary">
+                    <i class="fas fa-image"></i> 导出图片
+                </button>
+                <button onclick="printChart()" class="btn-secondary">
+                    <i class="fas fa-print"></i> 打印
+                </button>
+            </div>
+
+            <!-- 基本信息卡片 -->
+            <div class="info-card">
+                <h2>命盘信息</h2>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">出生日期</span>
+                        <span id="displayBirthDate" class="info-value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">农历日期</span>
+                        <span id="displayLunarDate" class="info-value lunar-date"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">出生时辰</span>
+                        <span id="displayBirthHour" class="info-value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">性别</span>
+                        <span id="displayGender" class="info-value"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">年命</span>
+                        <span id="displayYearGanZhi" class="info-value"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 命盘网格 -->
+            <div class="chart-container">
+                <div id="chartGrid" class="chart-grid">
+                    <!-- 动态生成12宫位 -->
+                </div>
+            </div>
+
+            <!-- 主星列表 -->
+            <div class="stars-section">
+                <h2>十四主星位置</h2>
+                <div id="majorStars" class="stars-list">
+                    <!-- 动态生成主星列表 -->
+                </div>
+            </div>
+
+            <!-- 综合结论 -->
+            <div id="conclusionSection" class="conclusion-section">
+                <!-- 动态生成综合结论 -->
+            </div>
+        </section>
+
+        <!-- 免责声明 -->
+        <footer class="footer">
+            <p>✦ 本应用仅供文化研究与娱乐参考 ✦</p>
+            <p>请理性对待，勿过度迷信</p>
+        </footer>
+    </div>
+
+    <!-- 引入html2canvas库（用于导出图片） -->
+    <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <!-- 引入iztro库（本地版本） -->
+    <script src="iztro.min.js"></script>
+    <!-- 引入数据库 -->
+    <script src="database.js"></script>
+    <!-- 引入农历工具函数（全局） -->
+    <script src="utils.js"></script>
+    <!-- 引入应用工具模块 -->
+    <script src="js/utils.js"></script>
+    <!-- 引入五行正统数据层（conclusion.js的依赖） -->
+    <script src="js/five-elements-data.js"></script>
+    <!-- 引入命理总结模块 -->
+    <script src="js/conclusion.js"></script>
+    <!-- 引入UI渲染模块 -->
+    <script src="js/ui.js"></script>
+    <!-- 引入排盘逻辑模块 -->
+    <script src="js/astro.js"></script>
+    <!-- 引入大运流年模块 -->
+    <script src="js/horoscope.js"></script>
+    <!-- 引入主应用入口 -->
+    <script src="app.js"></script>
+    <!-- 引入导出功能脚本 -->
+    <script src="export.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试 iztro</title>
+</head>
+<body>
+    <h1>iztro 库测试</h1>
+    <div id="output"></div>
+
+    <script src="iztro.min.js"></script>
+    <script>
+        const output = document.getElementById('output');
+
+        output.innerHTML += '<h2>1. iztro 对象类型:</h2>';
+        output.innerHTML += '<p>' + typeof iztro + '</p>';
+
+        output.innerHTML += '<h2>2. iztro 所有属性:</h2>';
+        output.innerHTML += '<pre>' + JSON.stringify(Object.keys(iztro), null, 2) + '</pre>';
+
+        if (iztro.astro) {
+            output.innerHTML += '<h2>3. iztro.astro 属性:</h2>';
+            output.innerHTML += '<pre>' + JSON.stringify(Object.keys(iztro.astro), null, 2) + '</pre>';
+            
+            output.innerHTML += '<h2>4. iztro.astro 方法:</h2>';
+            const astroMethods = Object.keys(iztro.astro).filter(k => typeof iztro.astro[k] === 'function');
+            output.innerHTML += '<pre>' + JSON.stringify(astroMethods, null, 2) + '</pre>';
+        }
+
+        output.innerHTML += '<h2>5. 测试调用:</h2>';
+        try {
+            // 尝试不同的调用方式
+            let result = null;
+            if (typeof iztro.astro?.astrolabeBySolarDate === 'function') {
+                output.innerHTML += '<p style="color:green">✓ iztro.astro.astrolabeBySolarDate 存在</p>';
+                result = iztro.astro.astrolabeBySolarDate('2024-01-01', 0, '男', true);
+            } else if (typeof iztro.astro?.astrolabe === 'function') {
+                output.innerHTML += '<p style="color:green">✓ iztro.astro.astrolabe 存在</p>';
+                result = iztro.astro.astrolabe({ solarDate: '2024-01-01', timeIndex: 0, gender: '男' });
+            } else if (typeof iztro.astrolabeBySolarDate === 'function') {
+                output.innerHTML += '<p style="color:green">✓ iztro.astrolabeBySolarDate 存在</p>';
+                result = iztro.astrolabeBySolarDate('2024-01-01', 0, '男', true);
+            } else {
+                output.innerHTML += '<p style="color:red">✗ 未找到可用的排盘API</p>';
+            }
+            
+            if (result) {
+                output.innerHTML += '<h3>调用结果:</h3>';
+                output.innerHTML += '<pre>' + JSON.stringify(result, null, 2).substring(0, 1000) + '...</pre>';
+                
+                // 显示结果结构
+                output.innerHTML += '<h3>结果结构:</h3>';
+                const structure = {};
+                for (const key of Object.keys(result)) {
+                    structure[key] = typeof result[key];
+                    if (Array.isArray(result[key])) {
+                        structure[key] = `Array[${result[key].length}]`;
+                    } else if (typeof result[key] === 'object') {
+                        structure[key] = 'Object';
+                    }
+                }
+                output.innerHTML += '<pre>' + JSON.stringify(structure, null, 2) + '</pre>';
+            }
+        } catch (e) {
+            output.innerHTML += '<p style="color:red">错误: ' + e.message + '</p>';
+            output.innerHTML += '<pre>' + e.stack + '</pre>';
+        }
+    </script>
+</body>
+</html>
